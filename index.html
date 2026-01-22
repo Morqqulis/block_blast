@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="Block Blast - красивая головоломка с блоками. Заполняйте ряды и столбцы, чтобы очистить их!"
+    />
+    <meta name="theme-color" content="#667eea" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Block Blast" />
+
+    <title>Block Blast - Puzzle Game</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="images/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="images/icon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png" />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- PWA Install Prompt Styles -->
+    <style>
+      .pwa-install-prompt {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        max-width: 90vw;
+      }
+      .pwa-install-prompt.show {
+        opacity: 1;
+        visibility: visible;
+      }
+      .pwa-install-prompt .install-text {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .pwa-install-prompt .install-btn {
+        background: white;
+        color: #667eea;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Outfit", sans-serif;
+        transition: transform 0.2s;
+      }
+      .pwa-install-prompt .install-btn:hover {
+        transform: scale(1.05);
+      }
+      .pwa-install-prompt .close-btn {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0;
+        opacity: 0.7;
+      }
+      .pwa-install-prompt .close-btn:hover {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game-container" data-theme="dark">
+      <!-- Animated Background -->
+      <div class="bg-animation">
+        <div class="floating-block block-1"></div>
+        <div class="floating-block block-2"></div>
+        <div class="floating-block block-3"></div>
+        <div class="floating-block block-4"></div>
+        <div class="floating-block block-5"></div>
+      </div>
+
+      <!-- Header -->
+      <header class="game-header">
+        <div class="logo">
+          <span class="logo-icon">💎</span>
+          <h1>Block Blast</h1>
+        </div>
+        <div class="stats-container">
+          <div class="stat-box score-box">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="score">0</span>
+          </div>
+          <div class="stat-box best-box">
+            <span class="stat-label">Best</span>
+            <span class="stat-value" id="best-score">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Settings Panel -->
+      <div class="settings-panel">
+        <!-- Difficulty Selector -->
+        <div class="setting-group">
+          <span class="setting-label">⚡ Сложность:</span>
+          <div class="difficulty-btns">
+            <button class="diff-btn active" data-difficulty="easy">
+              Лёгкий
+            </button>
+            <button class="diff-btn" data-difficulty="medium">Средний</button>
+            <button class="diff-btn" data-difficulty="hard">Сложный</button>
+          </div>
+        </div>
+        <!-- Theme Selector -->
+        <div class="setting-group">
+          <span class="setting-label">🎨 Тема:</span>
+          <div class="theme-btns">
+            <button class="theme-btn" data-theme="dark" title="Тёмная">
+              🌙
+            </button>
+            <button class="theme-btn" data-theme="light" title="Светлая">
+              ☀️
+            </button>
+            <button class="theme-btn" data-theme="neon" title="Неон">💜</button>
+            <button class="theme-btn" data-theme="ocean" title="Океан">
+              🌊
+            </button>
+            <button class="theme-btn" data-theme="sunset" title="Закат">
+              🌅
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonus Indicator -->
+      <div class="bonus-bar">
+        <div class="bonus-item" id="bonus-bomb" data-bonus="bomb">
+          <span class="bonus-icon">💣</span>
+          <span class="bonus-count">0</span>
+          <span class="bonus-name">Бомба</span>
+        </div>
+        <div class="bonus-item" id="bonus-rainbow" data-bonus="rainbow">
+          <span class="bonus-icon">🌈</span>
+          <span class="bonus-count">0</span>
+          <span class="bonus-name">Радуга</span>
+        </div>
+        <div class="bonus-item" id="bonus-lightning" data-bonus="lightning">
+          <span class="bonus-icon">⚡</span>
+          <span class="bonus-count">0</span>
+          <span class="bonus-name">Молния</span>
+        </div>
+      </div>
+
+      <!-- Game Board -->
+      <main class="game-main">
+        <div class="board-container">
+          <div class="board-glow"></div>
+          <div id="game-board" class="game-board"></div>
+        </div>
+
+        <!-- Blocks Panel -->
+        <div class="blocks-panel">
+          <div class="panel-header">
+            <span class="panel-icon">🧩</span>
+            <span>Перетащите блоки на поле</span>
+          </div>
+          <div id="blocks-container" class="blocks-container"></div>
+        </div>
+      </main>
+
+      <!-- Controls -->
+      <footer class="game-footer">
+        <button class="btn btn-restart" id="restart-btn">
+          <span class="btn-icon">🔄</span>
+          <span>Новая игра</span>
+        </button>
+        <button class="btn btn-sound" id="sound-btn">
+          <span class="btn-icon">🔊</span>
+        </button>
+      </footer>
+
+      <!-- Bonus Effect Overlay -->
+      <div class="bonus-effect-overlay" id="bonus-overlay"></div>
+
+      <!-- Game Over Modal -->
+      <div class="modal-overlay" id="game-over-modal">
+        <div class="modal">
+          <div class="modal-content">
+            <div class="modal-icon">🎮</div>
+            <h2 class="modal-title">Игра окончена!</h2>
+            <p class="modal-score">Ваш счёт: <span id="final-score">0</span></p>
+            <p class="modal-best">
+              Лучший счёт: <span id="modal-best-score">0</span>
+            </p>
+            <div class="modal-bonuses">
+              <span
+                >🎁 Заработано бонусов: <span id="bonuses-earned">0</span></span
+              >
+            </div>
+            <button class="btn btn-play-again" id="play-again-btn">
+              <span class="btn-icon">🚀</span>
+              <span>Играть снова</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonus Tutorial Modal -->
+      <div class="modal-overlay" id="bonus-tutorial-modal">
+        <div class="modal tutorial-modal">
+          <div class="modal-content">
+            <h2 class="modal-title">🎁 Новый бонус!</h2>
+            <div
+              class="bonus-tutorial-content"
+              id="bonus-tutorial-content"
+            ></div>
+            <button class="btn btn-close-tutorial" id="close-tutorial-btn">
+              Понятно!
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA Install Prompt -->
+    <div class="pwa-install-prompt" id="pwa-install-prompt">
+      <span class="install-text">📱 Установить приложение?</span>
+      <button class="install-btn" id="pwa-install-btn">Установить</button>
+      <button class="close-btn" id="pwa-close-btn">✕</button>
+    </div>
+
+    <script src="js/game.js"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+      // Register Service Worker
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then((registration) => {
+              console.log("SW registered:", registration.scope);
+
+              // Check for updates
+              registration.addEventListener("updatefound", () => {
+                const newWorker = registration.installing;
+                newWorker.addEventListener("statechange", () => {
+                  if (
+                    newWorker.state === "installed" &&
+                    navigator.serviceWorker.controller
+                  ) {
+                    // New version available
+                    if (confirm("Доступна новая версия игры! Обновить?")) {
+                      newWorker.postMessage({ type: "SKIP_WAITING" });
+                      window.location.reload();
+                    }
+                  }
+                });
+              });
+            })
+            .catch((error) => {
+              console.log("SW registration failed:", error);
+            });
+        });
+      }
+
+      // PWA Install Prompt
+      let deferredPrompt;
+      const installPrompt = document.getElementById("pwa-install-prompt");
+      const installBtn = document.getElementById("pwa-install-btn");
+      const closeBtn = document.getElementById("pwa-close-btn");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+
+        // Show install prompt after 3 seconds
+        setTimeout(() => {
+          if (!localStorage.getItem("pwaInstallDismissed")) {
+            installPrompt.classList.add("show");
+          }
+        }, 3000);
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+
+        installPrompt.classList.remove("show");
+        deferredPrompt.prompt();
+
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log("User choice:", outcome);
+        deferredPrompt = null;
+      });
+
+      closeBtn.addEventListener("click", () => {
+        installPrompt.classList.remove("show");
+        localStorage.setItem("pwaInstallDismissed", "true");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installPrompt.classList.remove("show");
+        deferredPrompt = null;
+        console.log("PWA installed");
+      });
+    </script>
+  </body>
+</html>
